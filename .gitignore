@@ -1,0 +1,9 @@
+# Input pesado (no necesario en el repo)
+source.xml
+
+# Python
+__pycache__/
+*.pyc
+
+# Temporales
+*.tmp
