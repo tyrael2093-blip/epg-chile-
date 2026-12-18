@@ -254,7 +254,9 @@ def puti_repeat(progs_list, days=DAYS):
     out = []
     for d in range(days):
         for off, items in by_off.items():
-            if (off % 7) != (d % 7):
+            if off >= 7:
+                continue
+            if off != (d % 7):
                 continue
             for p, st in items:
                 shift = d - off
@@ -365,6 +367,24 @@ def main():
             programmes.append((sd, ed, cid, title, desc, img))
             puti_count += 1
     print(f"Puticastillo fallback: {puti_count} programas ({len(puti_map)} canales)")
+
+    # quitar programas duplicados o solapados por canal
+    by_channel = {}
+    for item in programmes:
+        by_channel.setdefault(item[2], []).append(item)
+    clean = []
+    for cid, items in by_channel.items():
+        items.sort(key=lambda x: (x[0], -x[1].timestamp()))
+        last_end = None
+        for it in items:
+            sd, ed = it[0], it[1]
+            if ed <= sd:
+                continue
+            if last_end is not None and sd < last_end:
+                continue
+            clean.append(it)
+            last_end = ed
+    programmes = clean
 
     # sort programmes by start
     programmes.sort(key=lambda x: x[0])
